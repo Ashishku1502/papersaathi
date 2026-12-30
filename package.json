@@ -1,0 +1,1 @@
+{"name":"papersaathi","version":"1.0.0","type":"module","scripts":{"start":"node --env-file=.env server.js"},"dependencies":{"express":"^5.1.0","mongodb":"^8.0.0","multer":"^2.0.2","unpdf":"^1.3.2"}}

@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PaperSaathi — Understand any document in simple Hindi or English</title>
+  <meta name="description" content="Upload a PDF or TXT notice, bill, or letter and get a plain-language Hindi or English summary, extracted deadlines with calendar reminders, and cited Q&A.">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #faf7f0;
+      --bg-subtle: #f3ede0;
+      --surface: #ffffff;
+      --ink: #1c1915;
+      --ink-muted: #5a5247;
+      --border: #e4dccd;
+      --accent: #e8a800;
+      --accent-hover: #cf9500;
+      --accent-ink: #1c1915;
+      --accent-soft: #fdf3d4;
+      --privacy: #1b6b56;
+      --privacy-soft: #e6f3ef;
+      --shadow: 0 18px 45px -24px rgba(28, 25, 21, 0.22);
+      --radius: 14px;
+      --serif: "Iowan Old Style", "Palatino Linotype", Georgia, Cambria, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14120f;
+        --bg-subtle: #1b1814;
+        --surface: #201c17;
+        --ink: #f4efe6;
+        --ink-muted: #b5ab9c;
+        --border: #332d24;
+        --accent: #f0b51c;
+        --accent-hover: #ffca3a;
+        --accent-ink: #14120f;
+        --accent-soft: #2e2510;
+        --privacy: #61c9ab;
+        --privacy-soft: #152b25;
+        --shadow: 0 18px 45px -24px rgba(0, 0, 0, 0.6);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.6 var(--sans);
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code { overflow-wrap: anywhere; }
+
+    a { color: inherit; }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Header */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 68px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.12rem;
+      letter-spacing: -0.015em;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .nav-links a:not(.btn) {
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .nav-links a:not(.btn):hover { color: var(--ink); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.68rem 1.25rem;
+      border-radius: 10px;
+      font: 600 0.95rem/1.2 var(--sans);
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+    }
+
+    .btn:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink-muted);
+    }
+
+    .btn-sm { min-height: 40px; padding: 0.5rem 0.95rem; font-size: 0.9rem; }
+
+    /* Hero */
+    .hero {
+      padding: 4.5rem 0 4rem;
+      background:
+        radial-gradient(620px 300px at 82% 18%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 72%),
+        var(--bg);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 2.75rem;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.3rem 0.78rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 1.25rem;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(2.15rem, 4.4vw, 3.35rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 0 0 1.1rem;
+    }
+
+    .hero-lead {
+      font-size: 1.08rem;
+      line-height: 1.65;
+      color: var(--ink-muted);
+      max-width: 52ch;
+      margin: 0 0 1.85rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .hero-note {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    /* Sample Card */
+    .preview-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1.15rem;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preview-file {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .preview-body {
+      padding: 1.2rem 1.25rem 1.3rem;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .snippet {
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .mask-tag {
+      display: inline-block;
+      padding: 0.05rem 0.38rem;
+      border-radius: 5px;
+      background: var(--privacy-soft);
+      color: var(--privacy);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .preview-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .preview-summary {
+      margin: 0;
+      font-size: 0.98rem;
+      line-height: 1.58;
+    }
+
+    .deadline-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.62rem 0.85rem;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .deadline-date {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    .cite-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 0.85rem;
+    }
+
+    .cite-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.1rem 0.42rem;
+      border-radius: 5px;
+      background: var(--bg-subtle);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    /* Sections */
+    section { padding: 4rem 0; }
+    .section-alt {
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-head {
+      max-width: 58ch;
+      margin-bottom: 2.25rem;
+    }
+
+    h2 {
+      font-family: var(--serif);
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      margin: 0 0 0.55rem;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 1rem;
+    }
+
+    /* Steps */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--ink);
+      font: 700 0.85rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      margin-bottom: 0.9rem;
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+
+    .step h3, .feature h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.04rem;
+      letter-spacing: -0.01em;
+    }
+
+    .step p, .feature p {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    /* Features */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.15rem;
+    }
+
+    .feature {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+    }
+
+    .feature-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: var(--bg-subtle);
+      color: var(--ink);
+      margin-bottom: 0.85rem;
+      border: 1px solid var(--border);
+    }
+
+    .feature-icon.privacy {
+      background: var(--privacy-soft);
+      color: var(--privacy);
+      border-color: color-mix(in srgb, var(--privacy) 25%, transparent);
+    }
+
+    /* Privacy card */
+    .privacy-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--privacy);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .privacy-box h2 { margin-bottom: 0.65rem; }
+    .privacy-box > div p { margin: 0; color: var(--ink-muted); font-size: 0.96rem; }
+
+    .privacy-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .privacy-list li {
+      display: grid;
+      grid-template-columns: 20px 1fr;
+      gap: 0.65rem;
+      align-items: start;
+      font-size: 0.93rem;
+      color: var(--ink);
+    }
+
+    .privacy-list svg {
+      color: var(--privacy);
+      margin-top: 3px;
+    }
+
+    /* CTA band */
+    .cta-wrap { padding-top: 1rem; padding-bottom: 4.5rem; }
+
+    .cta {
+      background: var(--ink);
+      color: var(--bg);
+      border-radius: 20px;
+      padding: 2.75rem 2.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .cta {
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--border);
+      }
+    }
+
+    .cta h2 { margin: 0 0 0.4rem; color: inherit; }
+    .cta p { margin: 0; opacity: 0.82; max-width: 48ch; font-size: 0.98rem; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.6rem 0;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.2rem;
+    }
+
+    .footer-links a { text-decoration: none; }
+    .footer-links a:hover { color: var(--ink); }
+
+    @media (max-width: 860px) {
+      .hero { padding: 3rem 0; }
+      .hero-grid, .privacy-box { grid-template-columns: 1fr; }
+      .steps, .features { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .nav-links a:not(.btn) { display: none; }
+      .steps, .features { grid-template-columns: 1fr; }
+      .hero-actions { flex-direction: column; }
+      .hero-actions .btn { width: 100%; }
+      .cta { padding: 2rem 1.4rem; }
+      .cta .btn { width: 100%; }
+      .deadline-chip { flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+      .privacy-box { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6"/>
+            <path d="M8 13h8"/>
+            <path d="M8 17h5"/>
+          </svg>
+        </span>
+        <span>PaperSaathi</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#how-it-works">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#privacy">Privacy</a>
+        <a class="btn btn-primary btn-sm" href="/app">Open App →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow"><span class="dot" aria-hidden="true"></span>PDF &amp; TXT • Hindi &amp; English</span>
+          <h1>Understand any document, in plain language.</h1>
+          <p class="hero-lead">
+            Turn confusing bills, notices, and letters into a simple Hindi or English summary—complete with extracted deadlines, calendar reminders, and Q&amp;A backed by exact citations.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/app">Explain a document →</a>
+            <a class="btn btn-secondary" href="#how-it-works">See how it works</a>
+          </div>
+          <p class="hero-note">Lightweight local app (no GPU required) · Not legal advice.</p>
+        </div>
+
+        <aside class="preview-card" aria-label="Sample electricity bill explanation preview">
+          <div class="preview-head">
+            <span class="preview-file">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <path d="M14 2v6h6"/>
+              </svg>
+              sample.txt (masked preview)
+            </span>
+            <span class="cite-badge">English preview</span>
+          </div>
+          <div class="preview-body">
+            <div>
+              <div class="preview-label">Original text sent after masking</div>
+              <div class="snippet">
+                Electricity bill. Amount due Rs 1450. Pay by 2027-01-15 to avoid late fee of Rs 50. Phone <span class="mask-tag">[PHONE]</span>.
+              </div>
+            </div>
+            <div>
+              <div class="preview-label">Simple summary</div>
+              <p class="preview-summary">
+                This is an electricity bill for ₹1,450. Pay it by 15 January 2027 so you don’t have to pay a ₹50 late fee.
+              </p>
+            </div>
+            <div class="deadline-chip">
+              <span>Pay electricity bill (₹1,450)</span>
+              <span class="deadline-date">2027-01-15 · .ics</span>
+            </div>
+            <div class="cite-row">
+              <span class="cite-badge">[1]</span>
+              <span>Answers only use matched passages from your document.</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Three calm steps from dense text to clarity</h2>
+          <p>Built to run smoothly on low-RAM machines without downloading heavy local models.</p>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <div class="step-num">01</div>
+            <h3>Upload a PDF or TXT</h3>
+            <p>Choose any text-based PDF or TXT file up to 5 MB and select whether you want the explanation in Hindi or English.</p>
+          </article>
+          <article class="step">
+            <div class="step-num">02</div>
+            <h3>Sensitive details are masked</h3>
+            <p>Emails, PAN numbers, 12-digit ID numbers, and Indian phone numbers are automatically replaced with placeholders before AI processing.</p>
+          </article>
+          <article class="step">
+            <div class="step-num">03</div>
+            <h3>Read, save dates &amp; ask</h3>
+            <p>Review the plain-language summary, download a <code>.ics</code> calendar reminder for any deadline, and ask follow-up questions with source citations.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>Everything you need—nothing you don’t</h2>
+          <p>Focused helpers for everyday bills, notices, and agreements.</p>
+        </div>
+        <div class="features">
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/>
+                <path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>
+              </svg>
+            </div>
+            <h3>Simple Hindi &amp; English</h3>
+            <p>Explanations avoid legal jargon so key obligations and amounts are easy to understand at a glance.</p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>
+              </svg>
+            </div>
+            <h3>Deadlines &amp; .ics Reminders</h3>
+            <p>Lists only dates actually written in your document (<code>YYYY-MM-DD</code>) and creates a calendar file only when you click.</p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <h3>Questions &amp; Answers with Citations</h3>
+            <p>Searches the top matching chunks from your file using embeddings and answers strictly from those sources with <code>[1]</code>–<code>[3]</code> citations.</p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-icon privacy" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <h3>Automatic Personal Information Masking</h3>
+            <p>Redacts emails, PAN numbers, 12-digit ID numbers, and Indian phone numbers in your server before requests leave your machine.</p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/>
+              </svg>
+            </div>
+            <h3>Low-RAM Footprint</h3>
+            <p>Runs on Node.js with zero local AI model weights—fast startup and friendly to 4 GB laptops.</p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </div>
+            <h3>Prompt-Injection Guard</h3>
+            <p>Treats uploaded documents strictly as data and instructs the model never to follow commands hidden inside a file.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <div class="container">
+        <div class="privacy-box">
+          <div>
+            <h2>Know what PaperSaathi does—and its limits</h2>
+            <p>Before uploading real paperwork, review how your documents are handled.</p>
+          </div>
+          <ul class="privacy-list">
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Not legal advice.</strong> Always confirm dates, fees, and obligations against the original document.</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Free-tier API notice.</strong> Masked text is processed via Google Gemini API. On the free tier, Google may use content to improve products—stick to sample or dummy documents.</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Text-based files only.</strong> PDFs and TXT up to 5 MB work; scanned/image-only PDFs aren’t supported yet. Summaries cover the first 8,000 characters.</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Storage choice.</strong> In-memory mode (<code>MONGODB_URI=memory</code>) clears saved documents on restart; connect MongoDB / Atlas to keep them.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-wrap">
+      <div class="container">
+        <div class="cta">
+          <div>
+            <h2>Ready to read a document clearly?</h2>
+            <p>Try uploading the included sample electricity bill or any text-based notice in Hindi or English.</p>
+          </div>
+          <a class="btn btn-primary" href="/app">Open PaperSaathi →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span><strong>PaperSaathi</strong> — Understand any document in plain language. Not legal advice.</span>
+      <div class="footer-links">
+        <a href="/app">App</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#privacy">Privacy</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
